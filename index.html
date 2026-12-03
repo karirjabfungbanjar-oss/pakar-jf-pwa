@@ -21,35 +21,76 @@
             height: 100%;
             border: none;
         }
+        /* Tombol Install Melayang di GitHub Pages */
+        #install-btn-wrapper {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: none;
+        }
+        #btn-pwa-install {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        #btn-pwa-install:hover {
+            background-color: #1557b0;
+        }
     </style>
 </head>
 <body>
 
     <iframe id="pakar-iframe" src="https://script.google.com/macros/s/AKfycbwIjq-pOohn5P0I_Y2rk_4KBqyv8uYrLPrSZyK13-thYXySnIPa-wuBfAfhCTfxD6cYsQ/exec" allow="geolocation; microphone; camera"></iframe>
 
+    <!-- Tombol Pasang Aplikasi Otomatis -->
+    <div id="install-btn-wrapper">
+        <button id="btn-pwa-install">
+            📱 Pasang Aplikasi PAKAR JF
+        </button>
+    </div>
+
     <script>
         let deferredPrompt;
+        const installWrapper = document.getElementById('install-btn-wrapper');
+        const installButton = document.getElementById('btn-pwa-install');
 
-        // Menangkap event instalasi PWA di tingkat utama (GitHub Pages)
+        // Menangkap event instalasi dari browser
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            console.log('PWA Install Prompt siap ditangkap.');
+            // Tampilkan tombol instalasi di layar
+            installWrapper.style.display = 'block';
+            console.log('PWA Install Prompt siap digunakan.');
         });
 
-        // Mendengarkan pesan dari iframe di dalam
-        window.addEventListener('message', async (event) => {
-            if (event.data && event.data.action === 'triggerInstall') {
-                if (deferredPrompt) {
-                    deferredPrompt.prompt();
-                    const { outcome } = await deferredPrompt.userChoice;
-                    console.log(`Hasil pilihan instalasi: ${outcome}`);
-                    deferredPrompt = null;
-                } else {
-                    // Jika browser belum menangkap event (misal sudah terinstal atau tidak didukung)
-                    alert('Aplikasi sudah terpasang di HP Anda atau peramban Anda menggunakan mode manual.');
+        // Ketika tombol instalasi diklik oleh pengguna
+        installButton.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`Hasil pilihan instalasi: ${outcome}`);
+                if (outcome === 'accepted') {
+                    installWrapper.style.display = 'none';
                 }
+                deferredPrompt = null;
             }
+        });
+
+        // Sembunyikan tombol jika sudah terinstal (Standalone mode)
+        window.addEventListener('appinstalled', () => {
+            installWrapper.style.display = 'none';
+            console.log('Aplikasi berhasil diinstal.');
         });
 
         // Daftarkan Service Worker
