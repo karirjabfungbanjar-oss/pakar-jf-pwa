@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1RrNGeSXHjYwDNBAmWvAbvo9fgcbeAkW0">
+  <link rel="manifest" href="manifest.json">
+  <title>PAKAR JF - BKPSDM Kabupaten Banjar</title>
+  <style>
+    body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #0f172a; }
+    iframe { width: 100%; height: 100%; border: none; }
+    #loading-screen {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #94a3b8; font-family: sans-serif; font-size: 14px; background: #0f172a; z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading-screen">
+    <p>Memuat Sistem PAKAR JF...</p>
+  </div>
+  
+  <iframe id="pakar-iframe" allow="camera; microphone; fullscreen; clipboard-read; clipboard-write" style="display:none;"></iframe>
+
+  <script>
+    // Mengambil URL secara dinamis dari fungsi doGet di Apps Script Anda berdasarkan sheet CONFIG
+    const entryPointUrl = "https://script.google.com/macros/s/AKfycbz.../exec?getAction=getAppUrl";
+
+    fetch(entryPointUrl)
+      .then(response => response.json())
+      .then(data => {
+        if (data.url) {
+          const iframe = document.getElementById('pakar-iframe');
+          iframe.src = data.url;
+          iframe.style.display = 'block';
+          document.getElementById('loading-screen').style.display = 'none';
+        } else {
+          document.getElementById('loading-screen').innerText = "Gagal memuat URL Aplikasi dari konfigurasi.";
+        }
+      })
+      .catch(err => {
+        document.getElementById('loading-screen').innerText = "Terjadi kesalahan koneksi sistem.";
+      });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
