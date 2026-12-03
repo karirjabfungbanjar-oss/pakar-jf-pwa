@@ -28,12 +28,34 @@
     <iframe id="pakar-iframe" src="https://script.google.com/macros/s/AKfycbwIjq-pOohn5P0I_Y2rk_4KBqyv8uYrLPrSZyK13-thYXySnIPa-wuBfAfhCTfxD6cYsQ/exec" allow="geolocation; microphone; camera"></iframe>
 
     <script>
-        // Daftarkan Service Worker untuk PWA (tanpa fetch internal yang memicu error CORS)
+        let deferredPrompt;
+
+        // Menangkap event instalasi PWA di tingkat utama (GitHub Pages)
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA Install Prompt siap ditangkap.');
+        });
+
+        // Mendengarkan pesan dari iframe di dalam
+        window.addEventListener('message', async (event) => {
+            if (event.data && event.data.action === 'triggerInstall') {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`Hasil pilihan instalasi: ${outcome}`);
+                    deferredPrompt = null;
+                } else {
+                    // Jika browser belum menangkap event (misal sudah terinstal atau tidak didukung)
+                    alert('Aplikasi sudah terpasang di HP Anda atau peramban Anda menggunakan mode manual.');
+                }
+            }
+        });
+
+        // Daftarkan Service Worker
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then(reg => console.log('ServiceWorker registered!', reg))
-                    .catch(err => console.log('ServiceWorker registration failed', err));
+                navigator.serviceWorker.register('sw.js');
             });
         }
     </script>
