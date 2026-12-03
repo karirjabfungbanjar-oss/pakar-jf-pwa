@@ -60,7 +60,7 @@
         const entryPointUrl = "https://script.google.com/macros/s/AKfycbwIjq-pOohn5P0I_Y2rk_4KBqyv8uYrLPrSZyK13-thYXySnIPa-wuBfAfhCTfxD6cYsQ/exec?getAction=getAppUrl";
 
         fetch(entryPointUrl)
-            .then(response => response.text())
+            .then(response => response.json())
             .then(targetUrl => {
                 targetUrl = targetUrl.trim();
                 if (targetUrl && targetUrl.startsWith("http")) {
